@@ -19,9 +19,12 @@ class RecipeDetailScreen extends StatefulWidget {
   final RecipeSummary? preview;
 
   static Future<void> open(BuildContext context, RecipeSummary recipe) {
-    return Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => RecipeDetailScreen(recipeId: recipe.id, preview: recipe),
-    ));
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            RecipeDetailScreen(recipeId: recipe.id, preview: recipe),
+      ),
+    );
   }
 
   @override
@@ -53,7 +56,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
       _error = null;
     });
     try {
-      final recipe = await AppScope.read(context).api.getRecipe(widget.recipeId);
+      final recipe = await AppScope.read(context).api
+          .getRecipe(widget.recipeId);
       if (!mounted) return;
       setState(() {
         _recipe = recipe;
@@ -68,8 +72,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
         _adding.clear();
       });
       if (_recipe != null) {
-        showMessage(context, "Couldn't refresh: ${errorMessage(e)}",
-            isError: true);
+        showMessage(
+          context,
+          "Couldn't refresh: ${errorMessage(e)}",
+          isError: true,
+        );
       }
     }
   }
@@ -106,7 +113,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     final added = await _addToPantry([name]);
     if (!mounted) return;
     if (added == 0) setState(() => _adding.remove(name));
-    if (added > 0) showMessage(context, 'Added ${_capitalize(name)} to your pantry');
+    if (added > 0) {
+      showMessage(context, 'Added ${_capitalize(name)} to your pantry');
+    }
   }
 
   Future<void> _addAllMissing() async {
@@ -117,8 +126,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     if (!mounted) return;
     setState(() => _addingAll = false);
     if (added > 0) {
-      showMessage(context,
-          'Added $added ${added == 1 ? 'ingredient' : 'ingredients'} to your pantry');
+      showMessage(
+        context,
+        'Added $added ${added == 1 ? 'ingredient' : 'ingredients'} to your pantry',
+      );
     }
   }
 
@@ -138,8 +149,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   }
 
   void _toggleStep(int index) => setState(() {
-        if (!_doneSteps.remove(index)) _doneSteps.add(index);
-      });
+    if (!_doneSteps.remove(index)) _doneSteps.add(index);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -190,122 +201,126 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
       );
     }
 
-    return LayoutBuilder(builder: (context, c) {
-      final wide = c.maxWidth >= Breakpoints.expanded;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final wide = c.maxWidth >= Breakpoints.expanded;
 
-      final image = RecipeImage(
-        url: recipe?.imageUrl ?? preview?.imageUrl,
-        semanticLabel: recipe?.name ?? preview?.name,
-      );
-      final title = _TitleBlock(
-        name: recipe?.name ?? preview?.name ?? '',
-        meta: recipeMeta(recipe?.area ?? preview?.area,
-            recipe?.category ?? preview?.category),
-        tags: recipe?.tags ?? const [],
-      );
-      final summary = recipe == null
-          ? const _SummarySkeleton()
-          : _HaveSummary(
-              recipe: recipe,
-              adding: _addingAll,
-              onAddAll: _addAllMissing,
-            );
-      final links = recipe == null ? null : _links(recipe);
-      final ingredients = recipe == null
-          ? const _ListSkeleton(rows: 6)
-          : _Ingredients(
-              recipe: recipe,
-              adding: _addingAll ? recipe.missingIngredients.toSet() : _adding,
-              onAdd: _addOne,
-            );
-      final steps = recipe == null
-          ? const _ListSkeleton(rows: 4, tall: true)
-          : _Steps(
-              steps: recipe.steps,
-              done: _doneSteps,
-              onToggle: _toggleStep,
-              onReset: () => setState(_doneSteps.clear),
-              sourceUrl: recipe.sourceUrl,
-              onOpenSource: _openLink,
-            );
+        final image = RecipeImage(
+          url: recipe?.imageUrl ?? preview?.imageUrl,
+          semanticLabel: recipe?.name ?? preview?.name,
+        );
+        final title = _TitleBlock(
+          name: recipe?.name ?? preview?.name ?? '',
+          meta: recipeMeta(
+            recipe?.area ?? preview?.area,
+            recipe?.category ?? preview?.category,
+          ),
+          tags: recipe?.tags ?? const [],
+        );
+        final summary = recipe == null
+            ? const _SummarySkeleton()
+            : _HaveSummary(
+                recipe: recipe,
+                adding: _addingAll,
+                onAddAll: _addAllMissing,
+              );
+        final links = recipe == null ? null : _links(recipe);
+        final ingredients = recipe == null
+            ? const _ListSkeleton(rows: 6)
+            : _Ingredients(
+                recipe: recipe,
+                adding: _addingAll
+                    ? recipe.missingIngredients.toSet()
+                    : _adding,
+                onAdd: _addOne,
+              );
+        final steps = recipe == null
+            ? const _ListSkeleton(rows: 4, tall: true)
+            : _Steps(
+                steps: recipe.steps,
+                done: _doneSteps,
+                onToggle: _toggleStep,
+                onReset: () => setState(_doneSteps.clear),
+                sourceUrl: recipe.sourceUrl,
+                onOpenSource: _openLink,
+              );
 
-      final Widget content;
-      if (wide) {
-        content = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 6, child: image),
-                const SizedBox(width: Space.section),
-                Expanded(
-                  flex: 5,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: Space.sm),
-                      title,
-                      const SizedBox(height: Space.xxl),
-                      summary,
-                      if (links != null) ...[
-                        const SizedBox(height: Space.xl),
-                        links,
+        final Widget content;
+        if (wide) {
+          content = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 6, child: image),
+                  const SizedBox(width: Space.section),
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: Space.sm),
+                        title,
+                        const SizedBox(height: Space.xxl),
+                        summary,
+                        if (links != null) ...[
+                          const SizedBox(height: Space.xl),
+                          links,
+                        ],
                       ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Space.page),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 360, child: ingredients),
-                const SizedBox(width: Space.page),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: ConstrainedBox(
-                      constraints:
-                          const BoxConstraints(maxWidth: Sizes.readingMax),
-                      child: steps,
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
-        );
-      } else {
-        content = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            image,
-            const SizedBox(height: Space.xl),
-            title,
-            const SizedBox(height: Space.xl),
-            summary,
-            if (links != null) ...[
-              const SizedBox(height: Space.lg),
-              links,
+                ],
+              ),
+              const SizedBox(height: Space.page),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 360, child: ingredients),
+                  const SizedBox(width: Space.page),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: Sizes.readingMax,
+                        ),
+                        child: steps,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
-            const SizedBox(height: Space.section),
-            ingredients,
-            const SizedBox(height: Space.section),
-            steps,
-          ],
-        );
-      }
+          );
+        } else {
+          content = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              image,
+              const SizedBox(height: Space.xl),
+              title,
+              const SizedBox(height: Space.xl),
+              summary,
+              if (links != null) ...[const SizedBox(height: Space.lg), links],
+              const SizedBox(height: Space.section),
+              ingredients,
+              const SizedBox(height: Space.section),
+              steps,
+            ],
+          );
+        }
 
-      return SingleChildScrollView(
-        padding: const EdgeInsets.only(top: Space.sm, bottom: Space.page),
-        child: ContentWidth(
-          maxWidth: wide ? Sizes.contentMax : Sizes.readingMax,
-          child: content,
-        ),
-      );
-    });
+        return SingleChildScrollView(
+          padding: const EdgeInsets.only(top: Space.sm, bottom: Space.page),
+          child: ContentWidth(
+            maxWidth: wide ? Sizes.contentMax : Sizes.readingMax,
+            child: content,
+          ),
+        );
+      },
+    );
   }
 
   Widget? _links(RecipeDetail recipe) {
@@ -395,8 +410,10 @@ class _HaveSummary extends StatelessWidget {
                 style: AppType.body.copyWith(fontWeight: FontWeight.w500),
               ),
             ),
-            Text('${recipe.matchPercentage}%',
-                style: AppType.label.copyWith(color: AppColors.accent)),
+            Text(
+              '${recipe.matchPercentage}%',
+              style: AppType.label.copyWith(color: AppColors.accent),
+            ),
           ],
         ),
         const SizedBox(height: Space.sm),
@@ -419,9 +436,11 @@ class _HaveSummary extends StatelessWidget {
             icon: adding
                 ? const InlineSpinner(color: AppColors.muted)
                 : const Icon(Icons.add, size: Sizes.icon),
-            label: Text(missing.length == 1
-                ? 'Add missing item to pantry'
-                : 'Add ${missing.length} missing to pantry'),
+            label: Text(
+              missing.length == 1
+                  ? 'Add missing item to pantry'
+                  : 'Add ${missing.length} missing to pantry',
+            ),
           ),
         ],
       ],
@@ -446,8 +465,10 @@ class _Ingredients extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionLabel('Ingredients',
-            trailing: Text('${items.length}', style: AppType.meta)),
+        SectionLabel(
+          'Ingredients',
+          trailing: Text('${items.length}', style: AppType.meta),
+        ),
         if (items.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: Space.md),
@@ -481,8 +502,8 @@ class _IngredientRow extends StatelessWidget {
     final (IconData icon, Color color, String state) = item.inPantry
         ? (Icons.check_circle, AppColors.accent, 'In pantry')
         : item.staple
-            ? (Icons.remove_circle_outline, AppColors.muted, 'Staple')
-            : (Icons.radio_button_unchecked, AppColors.muted, 'Missing');
+        ? (Icons.remove_circle_outline, AppColors.muted, 'Staple')
+        : (Icons.radio_button_unchecked, AppColors.muted, 'Missing');
 
     Widget trailing;
     if (item.inPantry) {
@@ -490,8 +511,11 @@ class _IngredientRow extends StatelessWidget {
     } else if (item.staple) {
       trailing = ConstrainedBox(
         constraints: const BoxConstraints(minWidth: Sizes.control),
-        child: const Text('STAPLE',
-            style: AppType.overline, textAlign: TextAlign.center),
+        child: const Text(
+          'STAPLE',
+          style: AppType.overline,
+          textAlign: TextAlign.center,
+        ),
       );
     } else if (adding) {
       trailing = const SizedBox(
@@ -560,24 +584,31 @@ class _Steps extends StatelessWidget {
           'Steps',
           trailing: done.isEmpty
               ? Text('${steps.length}', style: AppType.meta)
-              : Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${done.length} of ${steps.length} done',
-                      style: AppType.meta),
-                  const SizedBox(width: Space.xs),
-                  TextButton(onPressed: onReset, child: const Text('Reset')),
-                ]),
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${done.length} of ${steps.length} done',
+                      style: AppType.meta,
+                    ),
+                    const SizedBox(width: Space.xs),
+                    TextButton(onPressed: onReset, child: const Text('Reset')),
+                  ],
+                ),
         ),
         if (steps.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.md),
-            child: Row(children: [
-              const Text('No steps listed.', style: AppType.meta),
-              if (sourceUrl != null)
-                TextButton(
-                  onPressed: () => onOpenSource(sourceUrl!),
-                  child: const Text('See original recipe'),
-                ),
-            ]),
+            child: Row(
+              children: [
+                const Text('No steps listed.', style: AppType.meta),
+                if (sourceUrl != null)
+                  TextButton(
+                    onPressed: () => onOpenSource(sourceUrl!),
+                    child: const Text('See original recipe'),
+                  ),
+              ],
+            ),
           ),
         for (var i = 0; i < steps.length; i++)
           _StepRow(
@@ -631,15 +662,19 @@ class _StepRow extends StatelessWidget {
                       color: done
                           ? AppColors.accent
                           : hovered
-                              ? AppColors.ink
-                              : AppColors.hairline,
+                          ? AppColors.ink
+                          : AppColors.hairline,
                     ),
                   ),
                   child: done
                       ? const Icon(Icons.check, size: 16, color: Colors.white)
-                      : Text('${index + 1}',
-                          style: AppType.overline
-                              .copyWith(color: AppColors.ink, letterSpacing: 0)),
+                      : Text(
+                          '${index + 1}',
+                          style: AppType.overline.copyWith(
+                            color: AppColors.ink,
+                            letterSpacing: 0,
+                          ),
+                        ),
                 ),
                 const SizedBox(width: Space.lg),
                 Expanded(

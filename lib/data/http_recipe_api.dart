@@ -14,10 +14,10 @@ class HttpRecipeApi implements RecipeApi {
     required this.apiKey,
     http.Client? client,
     this.timeout = const Duration(seconds: 15),
-  })  : _base = Uri.parse(baseUrl.endsWith('/')
-            ? '${baseUrl}api'
-            : '$baseUrl/api'),
-        _client = client ?? http.Client();
+  }) : _base = Uri.parse(
+         baseUrl.endsWith('/') ? '${baseUrl}api' : '$baseUrl/api',
+       ),
+       _client = client ?? http.Client();
 
   final Uri _base;
   final String apiKey;
@@ -25,15 +25,15 @@ class HttpRecipeApi implements RecipeApi {
   final Duration timeout;
 
   Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'x-api-key': apiKey,
-      };
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'x-api-key': apiKey,
+  };
 
   Uri _uri(String path, [Map<String, String>? query]) => _base.replace(
-        path: '${_base.path}$path',
-        queryParameters: (query == null || query.isEmpty) ? null : query,
-      );
+    path: '${_base.path}$path',
+    queryParameters: (query == null || query.isEmpty) ? null : query,
+  );
 
   Future<Object?> _send(
     String method,
@@ -47,12 +47,15 @@ class HttpRecipeApi implements RecipeApi {
 
     final http.Response response;
     try {
-      response =
-          await http.Response.fromStream(await _client.send(request).timeout(timeout));
+      response = await http.Response.fromStream(
+        await _client.send(request).timeout(timeout),
+      );
     } on TimeoutException {
       throw const ApiException('The server took too long to respond.');
     } catch (_) {
-      throw const ApiException("Can't reach the server. Check your connection.");
+      throw const ApiException(
+        "Can't reach the server. Check your connection.",
+      );
     }
 
     Object? decoded;
@@ -77,15 +80,18 @@ class HttpRecipeApi implements RecipeApi {
   }
 
   static String _fallbackMessage(int status) => switch (status) {
-        401 || 403 => 'Not authorised. Check the API key.',
-        404 => 'Not found.',
-        409 => 'Already exists.',
-        >= 500 => 'The server had a problem. Please try again.',
-        _ => 'Request failed ($status).',
-      };
+    401 || 403 => 'Not authorised. Check the API key.',
+    404 => 'Not found.',
+    409 => 'Already exists.',
+    >= 500 => 'The server had a problem. Please try again.',
+    _ => 'Request failed ($status).',
+  };
 
   static List<Map<String, dynamic>> _list(Object? json) => json is List
-      ? [for (final e in json) if (e is Map<String, dynamic>) e]
+      ? [
+          for (final e in json)
+            if (e is Map<String, dynamic>) e,
+        ]
       : const [];
 
   static Map<String, dynamic> _map(Object? json) =>
@@ -99,7 +105,9 @@ class HttpRecipeApi implements RecipeApi {
 
   @override
   Future<Ingredient> addIngredient(String name) async {
-    final json = _map(await _send('POST', '/ingredients', body: {'name': name}));
+    final json = _map(
+      await _send('POST', '/ingredients', body: {'name': name}),
+    );
     return json.isEmpty
         ? Ingredient(id: 0, name: name)
         : Ingredient.fromJson(json);
@@ -125,12 +133,16 @@ class HttpRecipeApi implements RecipeApi {
     int limit = 30,
     int offset = 0,
   }) async {
-    final json = await _send('GET', '/recipes', query: {
-      if (search.trim().isNotEmpty) 'search': search.trim(),
-      if (category != null && category.isNotEmpty) 'category': category,
-      'limit': '$limit',
-      'offset': '$offset',
-    });
+    final json = await _send(
+      'GET',
+      '/recipes',
+      query: {
+        if (search.trim().isNotEmpty) 'search': search.trim(),
+        if (category != null && category.isNotEmpty) 'category': category,
+        'limit': '$limit',
+        'offset': '$offset',
+      },
+    );
     return RecipePage.fromJson(_map(json));
   }
 
@@ -138,7 +150,10 @@ class HttpRecipeApi implements RecipeApi {
   Future<List<String>> getCategories() async {
     final json = await _send('GET', '/categories');
     return json is List
-        ? [for (final e in json) if (e is String && e.isNotEmpty) e]
+        ? [
+            for (final e in json)
+              if (e is String && e.isNotEmpty) e,
+          ]
         : const [];
   }
 
@@ -152,7 +167,9 @@ class HttpRecipeApi implements RecipeApi {
 
   @override
   Future<bool> setSaved(int recipeId, bool saved) async {
-    final json = _map(await _send(saved ? 'PUT' : 'DELETE', '/saved/$recipeId'));
+    final json = _map(
+      await _send(saved ? 'PUT' : 'DELETE', '/saved/$recipeId'),
+    );
     final value = json['saved'];
     return value is bool ? value : saved;
   }

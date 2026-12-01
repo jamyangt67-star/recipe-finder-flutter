@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../data/recipe_api.dart';
@@ -57,10 +58,15 @@ class RecipeImage extends StatelessWidget {
                   if (url == null)
                     _placeholder(failed: true)
                   else
-                    Image.network(
-                      url,
+                    Image(
+                      // Disk-cached, so each photo downloads once; decoded
+                      // at the displayed size.
+                      image: ResizeImage.resizeIfNeeded(
+                        cacheWidth,
+                        null,
+                        CachedNetworkImageProvider(url),
+                      ),
                       fit: BoxFit.cover,
-                      cacheWidth: cacheWidth,
                       filterQuality: FilterQuality.medium,
                       semanticLabel: semanticLabel,
                       frameBuilder: (context, child, frame, sync) {
@@ -71,7 +77,7 @@ class RecipeImage extends StatelessWidget {
                             _placeholder(),
                             AnimatedOpacity(
                               opacity: frame == null ? 0 : 1,
-                              duration: const Duration(milliseconds: 200),
+                              duration: const Duration(milliseconds: 120),
                               curve: Curves.easeOut,
                               child: child,
                             ),
@@ -224,14 +230,19 @@ class RecipeCard extends StatelessWidget {
     required this.recipe,
     required this.onTap,
     this.showMissing = true,
+    this.compact = false,
   });
 
   final RecipeSummary recipe;
   final VoidCallback onTap;
   final bool showMissing;
 
+  /// Two-up phone grid: square photo, smaller name, no missing line.
+  final bool compact;
+
   /// Height of everything below the photo, at text scale 1.
   static const double textExtent = 136;
+  static const double compactTextExtent = 104;
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +257,11 @@ class RecipeCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                RecipeImage(url: recipe.imageUrl, dimmed: hovered),
+                RecipeImage(
+                  url: recipe.imageUrl,
+                  dimmed: hovered,
+                  aspectRatio: compact ? 1 : 4 / 3,
+                ),
                 Positioned(
                   top: 4,
                   right: 4,
@@ -270,6 +285,7 @@ class RecipeCard extends StatelessWidget {
             Text(
               recipe.name,
               style: AppType.heading.copyWith(
+                fontSize: compact ? 17 : null,
                 decoration: hovered ? TextDecoration.underline : null,
                 decorationColor: AppColors.hairline,
               ),
@@ -279,6 +295,7 @@ class RecipeCard extends StatelessWidget {
             const SizedBox(height: Space.sm),
             MatchLine(match: recipe),
             if (showMissing &&
+                !compact &&
                 recipe.missingIngredients.isNotEmpty &&
                 recipe.availableCount > 0) ...[
               const SizedBox(height: 2),
@@ -300,9 +317,11 @@ class RecipeCard extends StatelessWidget {
 int gridColumns(double width) {
   if (width >= 1100) return 4;
   if (width >= 820) return 3;
-  if (width >= 520) return 2;
-  return 1;
+  return 2;
 }
+
+/// Phones get a compact two-up grid.
+bool _isCompact(double width) => width < 520;
 
 SliverGridDelegate _gridDelegate(
   BuildContext context,
@@ -310,15 +329,18 @@ SliverGridDelegate _gridDelegate(
   bool showMissing = true,
 }) {
   final columns = gridColumns(width);
-  const gap = Space.xl;
+  final compact = _isCompact(width);
+  final gap = compact ? Space.lg : Space.xl;
   final tile = (width - gap * (columns - 1)) / columns;
   final scale = MediaQuery.textScalerOf(context).scale(1);
+  final text = compact
+      ? RecipeCard.compactTextExtent
+      : RecipeCard.textExtent - (showMissing ? 0 : 22);
   return SliverGridDelegateWithFixedCrossAxisCount(
     crossAxisCount: columns,
     crossAxisSpacing: gap,
-    mainAxisSpacing: Space.xxl,
-    mainAxisExtent:
-        tile * 3 / 4 + (RecipeCard.textExtent - (showMissing ? 0 : 22)) * scale,
+    mainAxisSpacing: compact ? Space.xl : Space.xxl,
+    mainAxisExtent: tile * (compact ? 1 : 3 / 4) + text * scale,
   );
 }
 
@@ -348,6 +370,7 @@ class RecipeGrid extends StatelessWidget {
         itemBuilder: (context, i) => RecipeCard(
           recipe: recipes[i],
           showMissing: showMissing,
+          compact: _isCompact(c.crossAxisExtent),
           onTap: () => onOpen(recipes[i]),
         ),
       ),
@@ -367,19 +390,31 @@ class RecipeGridSkeleton extends StatelessWidget {
       builder: (context, c) => SliverGrid.builder(
         gridDelegate: _gridDelegate(context, c.crossAxisExtent),
         itemCount: count,
-        itemBuilder: (context, i) => const Column(
+        itemBuilder: (context, i) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AspectRatio(
-              aspectRatio: 4 / 3,
-              child: SkeletonBox(height: double.infinity, radius: Radii.image),
+              aspectRatio: _isCompact(c.crossAxisExtent) ? 1 : 4 / 3,
+              child: const SkeletonBox(
+                height: double.infinity,
+                radius: Radii.image,
+              ),
             ),
-            SizedBox(height: Space.md),
-            SkeletonBox(width: 90, height: 12),
-            SizedBox(height: Space.sm),
-            SkeletonBox(width: 200, height: 20),
-            SizedBox(height: Space.md),
-            SkeletonBox(width: 120, height: 14),
+            const SizedBox(height: Space.md),
+            const FractionallySizedBox(
+              widthFactor: 0.4,
+              child: SkeletonBox(height: 12),
+            ),
+            const SizedBox(height: Space.sm),
+            const FractionallySizedBox(
+              widthFactor: 0.85,
+              child: SkeletonBox(height: 20),
+            ),
+            const SizedBox(height: Space.md),
+            const FractionallySizedBox(
+              widthFactor: 0.55,
+              child: SkeletonBox(height: 14),
+            ),
           ],
         ),
       ),

@@ -71,30 +71,30 @@ class RecipeSummary with RecipeMatch {
   final bool isSaved;
 
   factory RecipeSummary.fromJson(Map<String, dynamic> json) => RecipeSummary(
-        id: _int(json['id']),
-        name: _str(json['name']) ?? 'Untitled recipe',
-        category: _str(json['category']),
-        area: _str(json['area']),
-        imageUrl: _str(json['image_url']),
-        totalIngredients: _int(json['total_ingredients']),
-        availableCount: _int(json['available_count']),
-        missingIngredients: _strings(json['missing_ingredients']),
-        matchPercentage: _int(json['match_percentage']),
-        isSaved: _bool(json['is_saved']),
-      );
+    id: _int(json['id']),
+    name: _str(json['name']) ?? 'Untitled recipe',
+    category: _str(json['category']),
+    area: _str(json['area']),
+    imageUrl: _str(json['image_url']),
+    totalIngredients: _int(json['total_ingredients']),
+    availableCount: _int(json['available_count']),
+    missingIngredients: _strings(json['missing_ingredients']),
+    matchPercentage: _int(json['match_percentage']),
+    isSaved: _bool(json['is_saved']),
+  );
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'category': category,
-        'area': area,
-        'image_url': imageUrl,
-        'total_ingredients': totalIngredients,
-        'available_count': availableCount,
-        'missing_ingredients': missingIngredients,
-        'match_percentage': matchPercentage,
-        'is_saved': isSaved,
-      };
+    'id': id,
+    'name': name,
+    'category': category,
+    'area': area,
+    'image_url': imageUrl,
+    'total_ingredients': totalIngredients,
+    'available_count': availableCount,
+    'missing_ingredients': missingIngredients,
+    'match_percentage': matchPercentage,
+    'is_saved': isSaved,
+  };
 }
 
 class RecipePage {

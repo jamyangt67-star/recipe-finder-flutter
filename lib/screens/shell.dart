@@ -4,7 +4,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'browse_screen.dart';
-import 'for_you_screen.dart';
+import 'home_screen.dart';
 import 'pantry_screen.dart';
 import 'saved_screen.dart';
 
@@ -16,7 +16,7 @@ class _Destination {
 }
 
 const _destinations = [
-  _Destination('Cook now', Icons.restaurant_outlined, Icons.restaurant),
+  _Destination('Home', Icons.home_outlined, Icons.home),
   _Destination('Browse', Icons.search_outlined, Icons.search),
   _Destination('Saved', Icons.bookmark_border, Icons.bookmark),
   _Destination('Pantry', Icons.kitchen_outlined, Icons.kitchen),
@@ -70,7 +70,10 @@ class AppShell extends StatelessWidget {
               labelType: extended ? NavigationRailLabelType.none : null,
               leading: Padding(
                 padding: const EdgeInsets.only(
-                    top: Space.xl, bottom: Space.xl, left: Space.xs),
+                  top: Space.xl,
+                  bottom: Space.xl,
+                  left: Space.xs,
+                ),
                 child: extended
                     ? const SizedBox(
                         width: 196,
@@ -79,8 +82,11 @@ class AppShell extends StatelessWidget {
                           child: Text('Recipe Finder', style: AppType.heading),
                         ),
                       )
-                    : const Icon(Icons.restaurant_menu,
-                        color: AppColors.accent, semanticLabel: 'Recipe Finder'),
+                    : const Icon(
+                        Icons.restaurant_menu,
+                        color: AppColors.accent,
+                        semanticLabel: 'Recipe Finder',
+                      ),
               ),
               destinations: [
                 for (final d in _destinations)
@@ -118,7 +124,7 @@ class IndexedStackPages extends StatelessWidget {
             child: ExcludeFocus(
               excluding: i != index,
               child: switch (AppTab.values[i]) {
-                AppTab.forYou => const ForYouScreen(),
+                AppTab.home => const HomeScreen(),
                 AppTab.browse => const BrowseScreen(),
                 AppTab.saved => const SavedScreen(),
                 AppTab.pantry => const PantryScreen(),

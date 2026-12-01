@@ -25,6 +25,7 @@ class _BrowseScreenState extends State<BrowseScreen>
     with RevisionWatcher<BrowseScreen> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
+  final _searchFocus = FocusNode();
   Timer? _debounce;
 
   List<String> _categories = const [];
@@ -54,12 +55,28 @@ class _BrowseScreenState extends State<BrowseScreen>
   void dispose() {
     _debounce?.cancel();
     _search.dispose();
+    _searchFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
   @override
   void onPantryChanged() => _reload(quiet: true);
+
+  @override
+  void onBrowseRequested() {
+    final state = AppScope.read(context);
+    _debounce?.cancel();
+    _search.clear();
+    setState(() => _category = state.browseCategory);
+    _reload();
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (state.browseFocusSearch) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _searchFocus.requestFocus(),
+      );
+    }
+  }
 
   Future<void> _loadCategories() async {
     try {
@@ -82,7 +99,9 @@ class _BrowseScreenState extends State<BrowseScreen>
       final page = await api.getRecipes(
         search: _search.text,
         category: _category,
-        limit: quiet ? _items.length.clamp(widget.pageSize, 200) : widget.pageSize,
+        limit: quiet
+            ? _items.length.clamp(widget.pageSize, 200)
+            : widget.pageSize,
       );
       if (!mounted || request != _request) return;
       setState(() {
@@ -187,6 +206,7 @@ class _BrowseScreenState extends State<BrowseScreen>
   Widget _searchField() {
     return TextField(
       controller: _search,
+      focusNode: _searchFocus,
       onChanged: _onSearchChanged,
       onSubmitted: (_) {
         _debounce?.cancel();
@@ -227,17 +247,12 @@ class _BrowseScreenState extends State<BrowseScreen>
                     ? SizedBox(width: 360, child: _searchField())
                     : null,
               ),
-              if (!wide) ...[
-                _searchField(),
-                const SizedBox(height: Space.md),
-              ],
+              if (!wide) ...[_searchField(), const SizedBox(height: Space.md)],
               _filters(),
               const SizedBox(height: Space.xl),
               SizedBox(
                 height: 20,
-                child: count == null
-                    ? null
-                    : Text(count, style: AppType.meta),
+                child: count == null ? null : Text(count, style: AppType.meta),
               ),
               const SizedBox(height: Space.lg),
             ],
@@ -249,49 +264,61 @@ class _BrowseScreenState extends State<BrowseScreen>
     if (_loading) {
       slivers.add(const SliverContentWidth(sliver: RecipeGridSkeleton()));
     } else if (_error != null) {
-      slivers.add(SliverFillRemaining(
-        hasScrollBody: false,
-        child: ErrorState(
-          title: "Couldn't load recipes",
-          message: errorMessage(_error!),
-          onRetry: _reload,
+      slivers.add(
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: ErrorState(
+            title: "Couldn't load recipes",
+            message: errorMessage(_error!),
+            onRetry: _reload,
+          ),
         ),
-      ));
+      );
     } else if (_items.isEmpty) {
       final query = _search.text.trim();
-      slivers.add(SliverFillRemaining(
-        hasScrollBody: false,
-        child: EmptyState(
-          icon: Icons.search_off_outlined,
-          title: query.isEmpty ? 'No recipes here yet' : 'No results for “$query”',
-          action: query.isEmpty && _category == null
-              ? null
-              : OutlinedButton(
-                  onPressed: () {
-                    _debounce?.cancel();
-                    _search.clear();
-                    _category = null;
-                    _reload();
-                  },
-                  child: const Text('Clear filters'),
-                ),
+      slivers.add(
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: EmptyState(
+            icon: Icons.search_off_outlined,
+            title: query.isEmpty
+                ? 'No recipes here yet'
+                : 'No results for “$query”',
+            action: query.isEmpty && _category == null
+                ? null
+                : OutlinedButton(
+                    onPressed: () {
+                      _debounce?.cancel();
+                      _search.clear();
+                      _category = null;
+                      _reload();
+                    },
+                    child: const Text('Clear filters'),
+                  ),
+          ),
         ),
-      ));
+      );
     } else {
       slivers
-        ..add(SliverContentWidth(
-          sliver: RecipeGrid(
-            recipes: _items,
-            showMissing: false,
-            onOpen: (r) => RecipeDetailScreen.open(context, r),
+        ..add(
+          SliverContentWidth(
+            sliver: RecipeGrid(
+              recipes: _items,
+              showMissing: false,
+              onOpen: (r) => RecipeDetailScreen.open(context, r),
+            ),
           ),
-        ))
+        )
         ..add(SliverToBoxAdapter(child: _footer()));
     }
 
     return Scrollbar(
       controller: _scroll,
-      child: CustomScrollView(controller: _scroll, slivers: slivers),
+      child: CustomScrollView(
+        scrollCacheExtent: kPreloadExtent,
+        controller: _scroll,
+        slivers: slivers,
+      ),
     );
   }
 
@@ -300,13 +327,18 @@ class _BrowseScreenState extends State<BrowseScreen>
     if (_loadingMore) {
       child = const InlineSpinner();
     } else if (_moreError != null) {
-      child = Column(children: [
-        Text("Couldn't load more recipes", style: AppType.meta),
-        const SizedBox(height: Space.sm),
-        OutlinedButton(onPressed: _loadMore, child: const Text('Try again')),
-      ]);
+      child = Column(
+        children: [
+          Text("Couldn't load more recipes", style: AppType.meta),
+          const SizedBox(height: Space.sm),
+          OutlinedButton(onPressed: _loadMore, child: const Text('Try again')),
+        ],
+      );
     } else if (_hasMore) {
-      child = OutlinedButton(onPressed: _loadMore, child: const Text('Load more'));
+      child = OutlinedButton(
+        onPressed: _loadMore,
+        child: const Text('Load more'),
+      );
     }
     return Padding(
       padding: const EdgeInsets.only(top: Space.section, bottom: Space.page),

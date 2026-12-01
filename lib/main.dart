@@ -9,7 +9,7 @@ import 'theme/app_theme.dart';
 
 const _apiUrl = String.fromEnvironment(
   'API_URL',
-  defaultValue: 'https://recipe-finder-backend-indol.vercel.app',
+  defaultValue: 'https://recipe-finder-backend-seven.vercel.app',
 );
 const _apiKey = String.fromEnvironment('API_KEY');
 const _useFakeApi = bool.fromEnvironment('USE_FAKE_API');
@@ -47,6 +47,7 @@ class _RecipeFinderAppState extends State<RecipeFinderApp> {
         debugShowCheckedModeBanner: false,
         title: 'Recipe Finder',
         theme: buildAppTheme(),
+        scrollBehavior: const AppScrollBehavior(),
         home: const AppShell(),
       ),
     );

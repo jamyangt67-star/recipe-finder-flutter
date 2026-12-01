@@ -25,7 +25,8 @@ const List<Map<String, Object?>> sampleRecipes = [
     'name': 'Teriyaki Chicken Casserole',
     'category': 'Chicken',
     'area': 'Japanese',
-    'image_url': 'https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg',
+    'image_url':
+        'https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg',
     'youtube_url': 'https://www.youtube.com/watch?v=4aZr5hZXP_s',
     'source_url': null,
     'tags': ['Meat', 'Casserole'],
@@ -54,7 +55,8 @@ const List<Map<String, Object?>> sampleRecipes = [
     'name': 'Chicken Handi',
     'category': 'Chicken',
     'area': 'India',
-    'image_url': 'https://www.themealdb.com/images/media/meals/wyxwsp1486979827.jpg',
+    'image_url':
+        'https://www.themealdb.com/images/media/meals/wyxwsp1486979827.jpg',
     'youtube_url': 'https://www.youtube.com/watch?v=IO0issT0Rmc',
     'source_url': null,
     'tags': [],
@@ -93,7 +95,8 @@ const List<Map<String, Object?>> sampleRecipes = [
     'name': 'Lasagne',
     'category': 'Pasta',
     'area': 'Italian',
-    'image_url': 'https://www.themealdb.com/images/media/meals/wtsvxx1511296896.jpg',
+    'image_url':
+        'https://www.themealdb.com/images/media/meals/wtsvxx1511296896.jpg',
     'youtube_url': 'https://www.youtube.com/watch?v=gfhfsBPt46s',
     'source_url': 'https://www.bbcgoodfood.com/recipes/classic-lasagne',
     'tags': [],
@@ -127,7 +130,8 @@ const List<Map<String, Object?>> sampleRecipes = [
     'name': 'Pancakes',
     'category': 'Dessert',
     'area': 'United States',
-    'image_url': 'https://www.themealdb.com/images/media/meals/rwuyqx1511383174.jpg',
+    'image_url':
+        'https://www.themealdb.com/images/media/meals/rwuyqx1511383174.jpg',
     'youtube_url': 'https://www.youtube.com/watch?v=LWuuCndtJr0',
     'source_url': 'https://www.bbcgoodfood.com/recipes/2907669/easy-pancakes',
     'tags': ['Breakfast', 'Desert', 'Sweet', 'Fruity'],
@@ -151,9 +155,11 @@ const List<Map<String, Object?>> sampleRecipes = [
     'name': 'Beef and Mustard Pie',
     'category': 'Beef',
     'area': 'British',
-    'image_url': 'https://www.themealdb.com/images/media/meals/sytuqu1511553755.jpg',
+    'image_url':
+        'https://www.themealdb.com/images/media/meals/sytuqu1511553755.jpg',
     'youtube_url': 'https://www.youtube.com/watch?v=nMyBC9staMU',
-    'source_url': 'https://www.bbc.co.uk/food/recipes/beef_and_mustard_pie_58002',
+    'source_url':
+        'https://www.bbc.co.uk/food/recipes/beef_and_mustard_pie_58002',
     'tags': ['Meat', 'Pie'],
     'steps': [
       'Preheat the oven to 150C/300F/Gas 2.',
@@ -193,7 +199,8 @@ const List<Map<String, Object?>> sampleRecipes = [
     'name': 'Brown Stew Chicken',
     'category': 'Chicken',
     'area': 'Jamaican',
-    'image_url': 'https://www.themealdb.com/images/media/meals/sypxpx1515365095.jpg',
+    'image_url':
+        'https://www.themealdb.com/images/media/meals/sypxpx1515365095.jpg',
     'youtube_url': 'https://www.youtube.com/watch?v=_gFB1fkNhXs',
     'source_url': 'http://www.geniuskitchen.com/recipe/authentic-jamaican-brown-stew-chicken-347996',
     'tags': ['Stew'],
@@ -249,9 +256,11 @@ const List<Map<String, Object?>> sampleRecipes = [
     'name': 'Shakshuka',
     'category': 'Vegetarian',
     'area': 'Egyptian',
-    'image_url': 'https://www.themealdb.com/images/media/meals/g373701551450225.jpg',
+    'image_url':
+        'https://www.themealdb.com/images/media/meals/g373701551450225.jpg',
     'youtube_url': 'https://www.youtube.com/watch?v=C-3_jYrfdBU',
-    'source_url': 'https://www.bbcgoodfood.com/recipes/7573/spicy-tomato-baked-eggs',
+    'source_url':
+        'https://www.bbcgoodfood.com/recipes/7573/spicy-tomato-baked-eggs',
     'tags': ['Egg', 'Brunch', 'Breakfast'],
     'steps': [
       'Heat the oil in a frying pan that has a lid, then soften the onions, chilli, garlic and coriander stalks for 5 mins until soft. Stir in the tomatoes and sugar, then bubble for 8-10 mins until thick. Can be frozen for 1 month.',
@@ -274,9 +283,11 @@ const List<Map<String, Object?>> sampleRecipes = [
     'name': 'Corba',
     'category': 'Side',
     'area': 'Turkish',
-    'image_url': 'https://www.themealdb.com/images/media/meals/58oia61564916529.jpg',
+    'image_url':
+        'https://www.themealdb.com/images/media/meals/58oia61564916529.jpg',
     'youtube_url': 'https://www.youtube.com/watch?v=VVnZd8A84z4',
-    'source_url': 'https://findingtimeforcooking.com/main-dishes/red-lentil-soup-corba/',
+    'source_url':
+        'https://findingtimeforcooking.com/main-dishes/red-lentil-soup-corba/',
     'tags': ['Soup'],
     'steps': [
       'Pick through your lentils for any foreign debris, rinse them 2 or 3 times, drain, and set aside.  Fair warning, this will probably turn your lentils into a solid block that you’ll have to break up later',
@@ -308,7 +319,8 @@ const List<Map<String, Object?>> sampleRecipes = [
     'name': 'Spaghetti alla Carbonara',
     'category': 'Pasta',
     'area': 'Italian',
-    'image_url': 'https://www.themealdb.com/images/media/meals/llcbn01574260722.jpg',
+    'image_url':
+        'https://www.themealdb.com/images/media/meals/llcbn01574260722.jpg',
     'youtube_url': 'https://www.youtube.com/watch?v=_T6jkRvhlkk',
     'source_url': 'https://www.bbcgoodfood.com/recipes/ultimate-spaghetti-carbonara-recipe',
     'tags': ['Pasta', 'BBQ', 'Breakfast'],

@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../data/recipe_api.dart';
 
-enum AppTab { forYou, browse, saved, pantry }
+enum AppTab { home, browse, saved, pantry }
 
 /// Small shared state: the API, the selected tab, saved flags that must stay
 /// in sync across screens, and revision counters screens watch to reload.
@@ -11,12 +11,29 @@ class AppState extends ChangeNotifier {
 
   final RecipeApi api;
 
-  AppTab _tab = AppTab.forYou;
+  AppTab _tab = AppTab.home;
   AppTab get tab => _tab;
 
   void goTo(AppTab tab) {
     if (tab == _tab) return;
     _tab = tab;
+    notifyListeners();
+  }
+
+  /// A request from another screen to open Browse with a category or with
+  /// the search field focused. Browse applies it when [browseRevision] bumps.
+  int _browseRevision = 0;
+  int get browseRevision => _browseRevision;
+  String? _browseCategory;
+  String? get browseCategory => _browseCategory;
+  bool _browseFocusSearch = false;
+  bool get browseFocusSearch => _browseFocusSearch;
+
+  void openBrowse({String? category, bool focusSearch = false}) {
+    _browseCategory = category;
+    _browseFocusSearch = focusSearch;
+    _browseRevision++;
+    _tab = AppTab.browse;
     notifyListeners();
   }
 
@@ -64,7 +81,7 @@ class AppState extends ChangeNotifier {
 
 class AppScope extends InheritedNotifier<AppState> {
   const AppScope({super.key, required AppState state, required super.child})
-      : super(notifier: state);
+    : super(notifier: state);
 
   /// Reads the state and rebuilds the caller when it changes.
   static AppState of(BuildContext context) =>

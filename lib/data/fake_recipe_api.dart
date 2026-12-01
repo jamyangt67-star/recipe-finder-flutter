@@ -81,13 +81,13 @@ class FakeRecipeApi implements RecipeApi {
   }
 
   RecipeSummary _summary(Map<String, Object?> r) => RecipeSummary.fromJson({
-        'id': r['id'],
-        'name': r['name'],
-        'category': r['category'],
-        'area': r['area'],
-        'image_url': r['image_url'],
-        ..._match(r),
-      });
+    'id': r['id'],
+    'name': r['name'],
+    'category': r['category'],
+    'area': r['area'],
+    'image_url': r['image_url'],
+    ..._match(r),
+  });
 
   // Ingredients -------------------------------------------------------------
 
@@ -105,8 +105,7 @@ class FakeRecipeApi implements RecipeApi {
       throw const ApiException('Name is required', statusCode: 400);
     }
     if (_pantryNames.contains(_norm(trimmed))) {
-      throw ApiException('$trimmed is already in your pantry',
-          statusCode: 409);
+      throw ApiException('$trimmed is already in your pantry', statusCode: 409);
     }
     final ingredient = Ingredient(id: _nextId++, name: trimmed);
     _pantry.add(ingredient);
@@ -134,14 +133,16 @@ class FakeRecipeApi implements RecipeApi {
   @override
   Future<List<RecipeSummary>> getRecommendations({int limit = 50}) async {
     await _wait();
-    final list = recipes.map(_summary).where((r) => r.matchPercentage > 0)
-        .toList()
-      ..sort((a, b) {
-        final byMatch = b.matchPercentage.compareTo(a.matchPercentage);
-        return byMatch != 0
-            ? byMatch
-            : a.missingIngredients.length.compareTo(b.missingIngredients.length);
-      });
+    final list =
+        recipes.map(_summary).where((r) => r.matchPercentage > 0).toList()
+          ..sort((a, b) {
+            final byMatch = b.matchPercentage.compareTo(a.matchPercentage);
+            return byMatch != 0
+                ? byMatch
+                : a.missingIngredients.length.compareTo(
+                    b.missingIngredients.length,
+                  );
+          });
     return list.take(limit).toList();
   }
 

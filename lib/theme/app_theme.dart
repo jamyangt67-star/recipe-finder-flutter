@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 /// Every visual token the app uses lives in this file: colours, type,
 /// spacing, radii, control sizes and breakpoints.
@@ -221,12 +222,15 @@ ThemeData buildAppTheme() {
         shape: const WidgetStatePropertyAll(buttonShape),
         textStyle: const WidgetStatePropertyAll(AppType.label),
         elevation: const WidgetStatePropertyAll(0),
-        backgroundColor: WidgetStateProperty.resolveWith((s) =>
-            s.contains(WidgetState.disabled)
-                ? AppColors.placeholder
-                : AppColors.accent),
-        foregroundColor: WidgetStateProperty.resolveWith((s) =>
-            s.contains(WidgetState.disabled) ? AppColors.muted : Colors.white),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled)
+              ? AppColors.placeholder
+              : AppColors.accent,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) =>
+              s.contains(WidgetState.disabled) ? AppColors.muted : Colors.white,
+        ),
         overlayColor: WidgetStateProperty.resolveWith((s) {
           if (s.contains(WidgetState.pressed)) {
             return Colors.black.withValues(alpha: 0.16);
@@ -246,12 +250,14 @@ ThemeData buildAppTheme() {
         shape: const WidgetStatePropertyAll(buttonShape),
         textStyle: const WidgetStatePropertyAll(AppType.label),
         foregroundColor: const WidgetStatePropertyAll(AppColors.ink),
-        side: WidgetStateProperty.resolveWith((s) => BorderSide(
-              color: s.contains(WidgetState.focused)
-                  ? AppColors.accent
-                  : AppColors.hairline,
-              width: s.contains(WidgetState.focused) ? 2 : 1,
-            )),
+        side: WidgetStateProperty.resolveWith(
+          (s) => BorderSide(
+            color: s.contains(WidgetState.focused)
+                ? AppColors.accent
+                : AppColors.hairline,
+            width: s.contains(WidgetState.focused) ? 2 : 1,
+          ),
+        ),
         overlayColor: overlay,
       ),
     ),
@@ -259,7 +265,8 @@ ThemeData buildAppTheme() {
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(buttonSize),
         padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: Space.md)),
+          EdgeInsets.symmetric(horizontal: Space.md),
+        ),
         shape: const WidgetStatePropertyAll(buttonShape),
         textStyle: const WidgetStatePropertyAll(AppType.label),
         foregroundColor: const WidgetStatePropertyAll(AppColors.ink),
@@ -271,10 +278,11 @@ ThemeData buildAppTheme() {
         minimumSize: const WidgetStatePropertyAll(buttonSize),
         iconSize: const WidgetStatePropertyAll(Sizes.icon),
         shape: const WidgetStatePropertyAll(buttonShape),
-        foregroundColor: WidgetStateProperty.resolveWith((s) =>
-            s.contains(WidgetState.disabled)
-                ? AppColors.hairline
-                : AppColors.ink),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled)
+              ? AppColors.hairline
+              : AppColors.ink,
+        ),
         overlayColor: overlay,
       ),
     ),
@@ -283,8 +291,10 @@ ThemeData buildAppTheme() {
       fillColor: AppColors.background,
       isDense: false,
       constraints: const BoxConstraints(minHeight: Sizes.control),
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: Space.lg,
+        vertical: 12,
+      ),
       hintStyle: AppType.body.copyWith(color: AppColors.muted),
       prefixIconColor: AppColors.muted,
       suffixIconColor: AppColors.muted,
@@ -310,11 +320,13 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.background,
       selectedColor: AppColors.accentSoft,
       disabledColor: AppColors.placeholder,
-      side: WidgetStateBorderSide.resolveWith((s) => BorderSide(
-            color: s.contains(WidgetState.selected)
-                ? AppColors.accentSoft
-                : AppColors.hairline,
-          )),
+      side: WidgetStateBorderSide.resolveWith(
+        (s) => BorderSide(
+          color: s.contains(WidgetState.selected)
+              ? AppColors.accentSoft
+              : AppColors.hairline,
+        ),
+      ),
       shape: const RoundedRectangleBorder(borderRadius: Radii.control8),
       labelStyle: AppType.label,
       secondaryLabelStyle: AppType.label.copyWith(color: AppColors.accent),
@@ -329,19 +341,25 @@ ThemeData buildAppTheme() {
       elevation: 0,
       height: 64,
       indicatorColor: AppColors.accentSoft,
-      indicatorShape: const RoundedRectangleBorder(borderRadius: Radii.control8),
-      labelTextStyle: WidgetStateTextStyle.resolveWith((s) =>
-          AppType.overline.copyWith(
-              letterSpacing: 0,
-              color: s.contains(WidgetState.selected)
-                  ? AppColors.accent
-                  : AppColors.muted)),
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
-            size: 22,
-            color: s.contains(WidgetState.selected)
-                ? AppColors.accent
-                : AppColors.muted,
-          )),
+      indicatorShape: const RoundedRectangleBorder(
+        borderRadius: Radii.control8,
+      ),
+      labelTextStyle: WidgetStateTextStyle.resolveWith(
+        (s) => AppType.overline.copyWith(
+          letterSpacing: 0,
+          color: s.contains(WidgetState.selected)
+              ? AppColors.accent
+              : AppColors.muted,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(
+          size: 22,
+          color: s.contains(WidgetState.selected)
+              ? AppColors.accent
+              : AppColors.muted,
+        ),
+      ),
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: Colors.transparent,
@@ -349,13 +367,16 @@ ThemeData buildAppTheme() {
       minWidth: Sizes.railWidth,
       minExtendedWidth: 220,
       indicatorColor: AppColors.accentSoft,
-      indicatorShape: const RoundedRectangleBorder(borderRadius: Radii.control8),
+      indicatorShape: const RoundedRectangleBorder(
+        borderRadius: Radii.control8,
+      ),
       selectedIconTheme: const IconThemeData(color: AppColors.accent, size: 22),
-      unselectedIconTheme: const IconThemeData(color: AppColors.muted, size: 22),
-      selectedLabelTextStyle:
-          AppType.label.copyWith(color: AppColors.accent),
-      unselectedLabelTextStyle:
-          AppType.label.copyWith(color: AppColors.muted),
+      unselectedIconTheme: const IconThemeData(
+        color: AppColors.muted,
+        size: 22,
+      ),
+      selectedLabelTextStyle: AppType.label.copyWith(color: AppColors.accent),
+      unselectedLabelTextStyle: AppType.label.copyWith(color: AppColors.muted),
       labelType: NavigationRailLabelType.all,
     ),
     snackBarTheme: SnackBarThemeData(
@@ -381,7 +402,10 @@ ThemeData buildAppTheme() {
         color: AppColors.ink,
         borderRadius: Radii.control8,
       ),
-      textStyle: AppType.overline.copyWith(color: Colors.white, letterSpacing: 0),
+      textStyle: AppType.overline.copyWith(
+        color: Colors.white,
+        letterSpacing: 0,
+      ),
       waitDuration: const Duration(milliseconds: 400),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
@@ -395,3 +419,20 @@ ThemeData buildAppTheme() {
     ),
   );
 }
+
+/// Native Android/iOS scroll physics, without Android's stretch effect
+/// (it distorts photos and reads as shaking).
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+}
+
+/// How far beyond the screen lists build and start loading photos, so they
+/// are ready before they scroll into view.
+const kPreloadExtent = ScrollCacheExtent.viewport(2);

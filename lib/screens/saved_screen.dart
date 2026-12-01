@@ -77,43 +77,52 @@ class _SavedScreenState extends State<SavedScreen>
     ];
 
     if (_loading && recipes == null) {
-      slivers.add(const SliverContentWidth(sliver: RecipeGridSkeleton(count: 3)));
+      slivers.add(
+        const SliverContentWidth(sliver: RecipeGridSkeleton(count: 3)),
+      );
     } else if (_error != null && recipes == null) {
-      slivers.add(SliverFillRemaining(
-        hasScrollBody: false,
-        child: ErrorState(
-          title: "Couldn't load saved recipes",
-          message: errorMessage(_error!),
-          onRetry: _load,
-        ),
-      ));
-    } else if (recipes == null || recipes.isEmpty) {
-      slivers.add(SliverFillRemaining(
-        hasScrollBody: false,
-        child: EmptyState(
-          icon: Icons.bookmark_border,
-          title: 'Nothing saved yet',
-          message: 'Tap the bookmark on a recipe to keep it here.',
-          action: FilledButton(
-            onPressed: () => state.goTo(AppTab.browse),
-            child: const Text('Browse recipes'),
+      slivers.add(
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: ErrorState(
+            title: "Couldn't load saved recipes",
+            message: errorMessage(_error!),
+            onRetry: _load,
           ),
         ),
-      ));
+      );
+    } else if (recipes == null || recipes.isEmpty) {
+      slivers.add(
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: EmptyState(
+            icon: Icons.bookmark_border,
+            title: 'Nothing saved yet',
+            message: 'Tap the bookmark on a recipe to keep it here.',
+            action: FilledButton(
+              onPressed: () => state.goTo(AppTab.browse),
+              child: const Text('Browse recipes'),
+            ),
+          ),
+        ),
+      );
     } else {
       slivers
-        ..add(SliverContentWidth(
-          sliver: RecipeGrid(
-            recipes: recipes,
-            onOpen: (r) => RecipeDetailScreen.open(context, r),
+        ..add(
+          SliverContentWidth(
+            sliver: RecipeGrid(
+              recipes: recipes,
+              onOpen: (r) => RecipeDetailScreen.open(context, r),
+            ),
           ),
-        ))
+        )
         ..add(const SliverToBoxAdapter(child: SizedBox(height: Space.page)));
     }
 
     return RefreshIndicator(
       onRefresh: () => _load(quiet: true),
       child: CustomScrollView(
+        scrollCacheExtent: kPreloadExtent,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: slivers,
       ),

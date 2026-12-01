@@ -80,17 +80,53 @@ class _PantryScreenState extends State<PantryScreen>
     }
   }
 
-  static List<Ingredient> _sorted(Iterable<Ingredient> items) => items.toList()
-    ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  static List<Ingredient> _sorted(Iterable<Ingredient> items) =>
+      items.toList()
+        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
-  /// Adds one or more comma-separated ingredients.
-  Future<void> _add() async {
-    final names = _input.text
+  /// Common ingredients offered as one-tap chips.
+  static const _suggestions = [
+    'Onion',
+    'Tomato',
+    'Potato',
+    'Carrot',
+    'Butter',
+    'Milk',
+    'Cheese',
+    'Flour',
+    'Olive Oil',
+    'Lemon',
+    'Ginger',
+    'Soy Sauce',
+    'Pasta',
+    'Sugar',
+    'Bread',
+    'Beef',
+    'Spinach',
+    'Mushrooms',
+  ];
+
+  static String _key(String s) {
+    final k = s.trim().toLowerCase();
+    return k.endsWith('s') ? k.substring(0, k.length - 1) : k;
+  }
+
+  List<String> _quickAdd() {
+    final have = {for (final i in _items ?? const <Ingredient>[]) _key(i.name)};
+    return _suggestions.where((s) => !have.contains(_key(s))).take(10).toList();
+  }
+
+  /// Adds one or more comma-separated ingredients from the input.
+  Future<void> _add() => _addNames(
+    _input.text
         .split(',')
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
         .toSet()
-        .toList();
+        .toList(),
+  );
+
+  Future<void> _addNames(List<String> names, {bool fromInput = true}) async {
     if (names.isEmpty || _adding) return;
 
     setState(() => _adding = true);
@@ -111,8 +147,10 @@ class _PantryScreenState extends State<PantryScreen>
       _adding = false;
       _items = _sorted([...?_items, ...added]);
     });
-    _input.text = failed.join(', ');
-    _inputFocus.requestFocus();
+    if (fromInput) {
+      _input.text = failed.join(', ');
+      _inputFocus.requestFocus();
+    }
     if (added.isNotEmpty) _notifyChanged();
 
     if (failed.isNotEmpty) {
@@ -120,7 +158,9 @@ class _PantryScreenState extends State<PantryScreen>
     } else {
       showMessage(
         context,
-        added.length == 1 ? 'Added ${added.first.name}' : 'Added ${added.length} ingredients',
+        added.length == 1
+            ? 'Added ${added.first.name}'
+            : 'Added ${added.length} ingredients',
       );
     }
   }
@@ -197,7 +237,12 @@ class _PantryScreenState extends State<PantryScreen>
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.done,
             maxLength: 200,
-            buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+            buildCounter: (
+              _, {
+              required currentLength,
+              required isFocused,
+              maxLength,
+            }) => null,
             onSubmitted: (_) => _add(),
             decoration: const InputDecoration(
               hintText: 'Add ingredients, e.g. eggs, rice',
@@ -213,6 +258,24 @@ class _PantryScreenState extends State<PantryScreen>
               ? const InlineSpinner(color: AppColors.muted)
               : const Text('Add'),
         ),
+      ],
+    );
+  }
+
+  Widget _quickAddChips() {
+    return Wrap(
+      spacing: Space.sm,
+      children: [
+        for (final name in _quickAdd())
+          ActionChip(
+            key: Key('quick-add-$name'),
+            avatar: const Icon(Icons.add, size: 16, color: AppColors.muted),
+            label: Text(name),
+            tooltip: 'Add $name',
+            onPressed: _adding
+                ? null
+                : () => _addNames([name], fromInput: false),
+          ),
       ],
     );
   }
@@ -272,6 +335,10 @@ class _PantryScreenState extends State<PantryScreen>
                 constraints: const BoxConstraints(maxWidth: Sizes.readingMax),
                 child: _addRow(),
               ),
+              if (items != null && _quickAdd().isNotEmpty) ...[
+                const SizedBox(height: Space.lg),
+                _quickAddChips(),
+              ],
               const SizedBox(height: Space.xl),
             ],
           ),
@@ -280,58 +347,65 @@ class _PantryScreenState extends State<PantryScreen>
     ];
 
     if (_loading && items == null) {
-      slivers.add(SliverContentWidth(
-        sliver: SliverList.list(children: [
-          for (final w in [140.0, 100.0, 170.0, 120.0])
-            SizedBox(
-              height: 56,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: SkeletonBox(width: w, height: 16),
-              ),
-            ),
-        ]),
-      ));
+      slivers.add(
+        SliverContentWidth(
+          sliver: SliverList.list(
+            children: [
+              for (final w in [140.0, 100.0, 170.0, 120.0])
+                SizedBox(
+                  height: 56,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: SkeletonBox(width: w, height: 16),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
     } else if (_error != null && items == null) {
-      slivers.add(SliverFillRemaining(
-        hasScrollBody: false,
-        child: ErrorState(
-          title: "Couldn't load your pantry",
-          message: errorMessage(_error!),
-          onRetry: _load,
+      slivers.add(
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: ErrorState(
+            title: "Couldn't load your pantry",
+            message: errorMessage(_error!),
+            onRetry: _load,
+          ),
         ),
-      ));
+      );
     } else if (items == null || items.isEmpty) {
-      slivers.add(const SliverFillRemaining(
-        hasScrollBody: false,
-        child: EmptyState(
-          icon: Icons.kitchen_outlined,
-          title: 'Your pantry is empty',
-          message: 'Add what you have at home. Separate several with commas.',
+      slivers.add(
+        const SliverToBoxAdapter(
+          child: EmptyState(
+            icon: Icons.kitchen_outlined,
+            title: 'Your pantry is empty',
+            message: 'Type what you have, or tap a suggestion above.',
+          ),
         ),
-      ));
+      );
     } else {
-      slivers.add(SliverContentWidth(
-        bottom: Space.page,
-        sliver: SliverLayoutBuilder(builder: (context, c) {
-          // Two columns of rows on wide screens instead of one long list.
-          final columns = c.crossAxisExtent >= 760 ? 2 : 1;
-          return SliverGrid.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              crossAxisSpacing: Space.section,
-              mainAxisExtent: 57,
-            ),
-            itemCount: items.length,
-            itemBuilder: (context, i) => Column(
-              children: [
-                const Divider(),
-                _row(items[i]),
-              ],
-            ),
-          );
-        }),
-      ));
+      slivers.add(
+        SliverContentWidth(
+          bottom: Space.page,
+          sliver: SliverLayoutBuilder(
+            builder: (context, c) {
+              // Two columns of rows on wide screens instead of one long list.
+              final columns = c.crossAxisExtent >= 760 ? 2 : 1;
+              return SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: Space.section,
+                  mainAxisExtent: 57,
+                ),
+                itemCount: items.length,
+                itemBuilder: (context, i) =>
+                    Column(children: [const Divider(), _row(items[i])]),
+              );
+            },
+          ),
+        ),
+      );
     }
 
     return RefreshIndicator(

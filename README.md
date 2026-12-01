@@ -7,7 +7,7 @@ Express backend (recipes imported from TheMealDB).
 
 ```sh
 # Against the backend
-flutter run --dart-define=API_URL=https://recipe-finder-backend-indol.vercel.app \
+flutter run --dart-define=API_URL=https://recipe-finder-backend-seven.vercel.app \
             --dart-define=API_KEY=your-key
 
 # Without a backend: in-memory fake with sample TheMealDB recipes
