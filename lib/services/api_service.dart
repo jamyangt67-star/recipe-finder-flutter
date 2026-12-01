@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 class ApiService {
   static const String serverUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: 'http://10.0.2.2:3001',
+    defaultValue: 'https://recipe-finder-backend-indol.vercel.app',
   );
 
   static const String apiKey = String.fromEnvironment('API_KEY');
