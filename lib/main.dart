@@ -1,74 +1,53 @@
 import 'package:flutter/material.dart';
 
-import 'pantry_screen.dart';
-import 'recipe_screen.dart';
+import 'data/fake_recipe_api.dart';
+import 'data/http_recipe_api.dart';
+import 'data/recipe_api.dart';
+import 'screens/shell.dart';
+import 'state/app_state.dart';
+import 'theme/app_theme.dart';
+
+const _apiUrl = String.fromEnvironment(
+  'API_URL',
+  defaultValue: 'https://recipe-finder-backend-indol.vercel.app',
+);
+const _apiKey = String.fromEnvironment('API_KEY');
+const _useFakeApi = bool.fromEnvironment('USE_FAKE_API');
 
 void main() {
-  runApp(const RecipeFinderApp());
+  final RecipeApi api = _useFakeApi
+      ? FakeRecipeApi(latency: const Duration(milliseconds: 400))
+      : HttpRecipeApi(baseUrl: _apiUrl, apiKey: _apiKey);
+  runApp(RecipeFinderApp(api: api));
 }
 
-class RecipeFinderApp extends StatelessWidget {
-  const RecipeFinderApp({super.key});
+class RecipeFinderApp extends StatefulWidget {
+  const RecipeFinderApp({super.key, required this.api});
+
+  final RecipeApi api;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Recipe Finder',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
-      ),
-      home: const HomeScreen(),
-    );
+  State<RecipeFinderApp> createState() => _RecipeFinderAppState();
+}
+
+class _RecipeFinderAppState extends State<RecipeFinderApp> {
+  late final AppState _state = AppState(widget.api);
+
+  @override
+  void dispose() {
+    _state.dispose();
+    super.dispose();
   }
-}
-
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Recipe Finder')),
-
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'What can I cook today?',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 20),
-
-            // My Pantry button
-            ElevatedButton.icon(
-              icon: const Icon(Icons.kitchen),
-              label: const Text('My Pantry'),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const PantryScreen()),
-                );
-              },
-            ),
-
-            const SizedBox(height: 15),
-
-            // Find Recipes button
-            ElevatedButton.icon(
-              icon: const Icon(Icons.restaurant_menu),
-              label: const Text('Find Recipes'),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const RecipeScreen()),
-                );
-              },
-            ),
-          ],
-        ),
+    return AppScope(
+      state: _state,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Recipe Finder',
+        theme: buildAppTheme(),
+        home: const AppShell(),
       ),
     );
   }

@@ -1,0 +1,393 @@
+import 'package:flutter/material.dart';
+
+import '../data/recipe_api.dart';
+import '../models/models.dart';
+import '../state/app_state.dart';
+import '../state/revision_watcher.dart';
+import '../theme/app_theme.dart';
+import '../widgets/common.dart';
+
+/// Add, rename and remove the ingredients you have at home.
+class PantryScreen extends StatefulWidget {
+  const PantryScreen({super.key});
+
+  @override
+  State<PantryScreen> createState() => _PantryScreenState();
+}
+
+class _PantryScreenState extends State<PantryScreen>
+    with RevisionWatcher<PantryScreen> {
+  final _input = TextEditingController();
+  final _inputFocus = FocusNode();
+
+  List<Ingredient>? _items;
+  Object? _error;
+  bool _loading = true;
+  bool _adding = false;
+  final Set<int> _busy = {};
+
+  /// Set while this screen is the one changing the pantry, so its own
+  /// change notification doesn't trigger a second reload.
+  bool _selfChange = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _input.dispose();
+    _inputFocus.dispose();
+    super.dispose();
+  }
+
+  @override
+  void onPantryChanged() {
+    if (_selfChange) {
+      _selfChange = false;
+      return;
+    }
+    _load(quiet: true);
+  }
+
+  RecipeApi get _api => AppScope.read(context).api;
+
+  void _notifyChanged() {
+    _selfChange = true;
+    AppScope.read(context).pantryChanged();
+  }
+
+  Future<void> _load({bool quiet = false}) async {
+    setState(() {
+      _loading = !quiet || _items == null;
+      _error = null;
+    });
+    try {
+      final items = await _api.getIngredients();
+      if (!mounted) return;
+      setState(() {
+        _items = _sorted(items);
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e;
+        _loading = false;
+      });
+    }
+  }
+
+  static List<Ingredient> _sorted(Iterable<Ingredient> items) => items.toList()
+    ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+  /// Adds one or more comma-separated ingredients.
+  Future<void> _add() async {
+    final names = _input.text
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toSet()
+        .toList();
+    if (names.isEmpty || _adding) return;
+
+    setState(() => _adding = true);
+    final added = <Ingredient>[];
+    final failed = <String>[];
+    String? firstError;
+    for (final name in names) {
+      try {
+        added.add(await _api.addIngredient(name));
+      } catch (e) {
+        failed.add(name);
+        firstError ??= errorMessage(e);
+      }
+    }
+    if (!mounted) return;
+
+    setState(() {
+      _adding = false;
+      _items = _sorted([...?_items, ...added]);
+    });
+    _input.text = failed.join(', ');
+    _inputFocus.requestFocus();
+    if (added.isNotEmpty) _notifyChanged();
+
+    if (failed.isNotEmpty) {
+      showMessage(context, firstError!, isError: true);
+    } else {
+      showMessage(
+        context,
+        added.length == 1 ? 'Added ${added.first.name}' : 'Added ${added.length} ingredients',
+      );
+    }
+  }
+
+  Future<void> _rename(Ingredient item) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => _RenameDialog(initial: item.name),
+    );
+    if (!mounted || name == null || name == item.name) return;
+
+    setState(() => _busy.add(item.id));
+    try {
+      await _api.updateIngredient(item.id, name);
+      if (!mounted) return;
+      setState(() {
+        _items = _sorted([
+          for (final i in _items ?? const <Ingredient>[])
+            i.id == item.id ? Ingredient(id: i.id, name: name) : i,
+        ]);
+      });
+      _notifyChanged();
+      showMessage(context, 'Renamed to $name');
+    } catch (e) {
+      if (mounted) showMessage(context, errorMessage(e), isError: true);
+    } finally {
+      if (mounted) setState(() => _busy.remove(item.id));
+    }
+  }
+
+  Future<void> _delete(Ingredient item) async {
+    setState(() => _busy.add(item.id));
+    try {
+      await _api.deleteIngredient(item.id);
+      if (!mounted) return;
+      setState(() {
+        _items = _items?.where((i) => i.id != item.id).toList();
+      });
+      _notifyChanged();
+      showMessage(
+        context,
+        'Removed ${item.name}',
+        actionLabel: 'Undo',
+        onAction: () => _restore(item.name),
+      );
+    } catch (e) {
+      if (mounted) showMessage(context, errorMessage(e), isError: true);
+    } finally {
+      if (mounted) setState(() => _busy.remove(item.id));
+    }
+  }
+
+  Future<void> _restore(String name) async {
+    try {
+      final item = await _api.addIngredient(name);
+      if (!mounted) return;
+      setState(() => _items = _sorted([...?_items, item]));
+      _notifyChanged();
+    } catch (e) {
+      if (mounted) showMessage(context, errorMessage(e), isError: true);
+    }
+  }
+
+  Widget _addRow() {
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            key: const Key('pantry-input'),
+            controller: _input,
+            focusNode: _inputFocus,
+            enabled: !_adding,
+            style: AppType.body,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            maxLength: 200,
+            buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+            onSubmitted: (_) => _add(),
+            decoration: const InputDecoration(
+              hintText: 'Add ingredients, e.g. eggs, rice',
+              prefixIcon: Icon(Icons.add, size: Sizes.icon),
+            ),
+          ),
+        ),
+        const SizedBox(width: Space.sm),
+        FilledButton(
+          key: const Key('pantry-add'),
+          onPressed: _adding ? null : _add,
+          child: _adding
+              ? const InlineSpinner(color: AppColors.muted)
+              : const Text('Add'),
+        ),
+      ],
+    );
+  }
+
+  Widget _row(Ingredient item) {
+    final busy = _busy.contains(item.id);
+    return SizedBox(
+      height: 56,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              item.name,
+              style: AppType.body,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (busy)
+            const SizedBox(
+              width: Sizes.control * 2,
+              child: Center(child: InlineSpinner()),
+            )
+          else ...[
+            IconButton(
+              tooltip: 'Rename ${item.name}',
+              icon: const Icon(Icons.edit_outlined, color: AppColors.muted),
+              onPressed: () => _rename(item),
+            ),
+            IconButton(
+              tooltip: 'Remove ${item.name}',
+              icon: const Icon(Icons.delete_outline, color: AppColors.muted),
+              onPressed: () => _delete(item),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _items;
+    final summary = items == null || items.isEmpty
+        ? null
+        : '${items.length} ${items.length == 1 ? 'ingredient' : 'ingredients'}';
+
+    final slivers = <Widget>[
+      SliverContentWidth(
+        maxWidth: Sizes.contentMax,
+        sliver: SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ScreenHeader(title: 'Pantry', summary: summary),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: Sizes.readingMax),
+                child: _addRow(),
+              ),
+              const SizedBox(height: Space.xl),
+            ],
+          ),
+        ),
+      ),
+    ];
+
+    if (_loading && items == null) {
+      slivers.add(SliverContentWidth(
+        sliver: SliverList.list(children: [
+          for (final w in [140.0, 100.0, 170.0, 120.0])
+            SizedBox(
+              height: 56,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SkeletonBox(width: w, height: 16),
+              ),
+            ),
+        ]),
+      ));
+    } else if (_error != null && items == null) {
+      slivers.add(SliverFillRemaining(
+        hasScrollBody: false,
+        child: ErrorState(
+          title: "Couldn't load your pantry",
+          message: errorMessage(_error!),
+          onRetry: _load,
+        ),
+      ));
+    } else if (items == null || items.isEmpty) {
+      slivers.add(const SliverFillRemaining(
+        hasScrollBody: false,
+        child: EmptyState(
+          icon: Icons.kitchen_outlined,
+          title: 'Your pantry is empty',
+          message: 'Add what you have at home. Separate several with commas.',
+        ),
+      ));
+    } else {
+      slivers.add(SliverContentWidth(
+        bottom: Space.page,
+        sliver: SliverLayoutBuilder(builder: (context, c) {
+          // Two columns of rows on wide screens instead of one long list.
+          final columns = c.crossAxisExtent >= 760 ? 2 : 1;
+          return SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: Space.section,
+              mainAxisExtent: 57,
+            ),
+            itemCount: items.length,
+            itemBuilder: (context, i) => Column(
+              children: [
+                const Divider(),
+                _row(items[i]),
+              ],
+            ),
+          );
+        }),
+      ));
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => _load(quiet: true),
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: slivers,
+      ),
+    );
+  }
+}
+
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_RenameDialog> createState() => _RenameDialogState();
+}
+
+class _RenameDialogState extends State<_RenameDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final name = _controller.text.trim();
+    if (name.isNotEmpty) Navigator.pop(context, name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Rename ingredient'),
+      content: SizedBox(
+        width: 360,
+        child: TextField(
+          controller: _controller,
+          autofocus: true,
+          maxLength: 100,
+          style: AppType.body,
+          onSubmitted: (_) => _submit(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('Save')),
+      ],
+    );
+  }
+}

@@ -1,17 +1,34 @@
-# project
+# Recipe Finder
 
-A new Flutter project.
+Cook from what is in your pantry. Flutter client for the Recipe Finder
+Express backend (recipes imported from TheMealDB).
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+```sh
+# Against the backend
+flutter run --dart-define=API_URL=https://recipe-finder-backend-indol.vercel.app \
+            --dart-define=API_KEY=your-key
 
-A few resources to get you started if this is your first Flutter project:
+# Without a backend: in-memory fake with sample TheMealDB recipes
+flutter run -d chrome --dart-define=USE_FAKE_API=true
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Check
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter analyze
+flutter test
+flutter build web
+```
+
+## Structure
+
+- `lib/theme/app_theme.dart` — all design tokens (colour, type, spacing, sizes, breakpoints)
+- `lib/data/` — `RecipeApi` interface, HTTP implementation, in-memory fake, sample data
+- `lib/models/` — API models
+- `lib/state/` — shared `AppState` (saved flags, pantry revisions, current tab)
+- `lib/screens/` — Cook now, Browse, Saved, Pantry, recipe detail, navigation shell
+- `lib/widgets/` — shared UI (dot background, states, recipe card and grid)
+
+Fonts (Inter, Newsreader; SIL OFL 1.1) are bundled in `assets/fonts`.
