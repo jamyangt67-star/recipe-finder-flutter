@@ -3,12 +3,26 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  static const String baseUrl =
-      'http://10.0.2.2:3001/api/ingredients';
+  static const String serverUrl = String.fromEnvironment(
+    'API_URL',
+    defaultValue: 'http://10.0.2.2:3001',
+  );
+
+  static const String apiKey = String.fromEnvironment('API_KEY');
+
+  static const String baseUrl = '$serverUrl/api/ingredients';
+
+  static const Map<String, String> headers = {
+    'Content-Type': 'application/json',
+    'x-api-key': apiKey,
+  };
 
   // READ - Get all ingredients
   static Future<List<dynamic>> getIngredients() async {
-    final response = await http.get(Uri.parse(baseUrl));
+    final response = await http.get(
+      Uri.parse(baseUrl),
+      headers: headers,
+    );
 
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
@@ -21,7 +35,7 @@ class ApiService {
   static Future<void> addIngredient(String name) async {
     final response = await http.post(
       Uri.parse(baseUrl),
-      headers: {'Content-Type': 'application/json'},
+      headers: headers,
       body: jsonEncode({'name': name}),
     );
 
@@ -34,7 +48,7 @@ class ApiService {
   static Future<void> updateIngredient(int id, String name) async {
     final response = await http.put(
       Uri.parse('$baseUrl/$id'),
-      headers: {'Content-Type': 'application/json'},
+      headers: headers,
       body: jsonEncode({'name': name}),
     );
 
@@ -47,6 +61,7 @@ class ApiService {
   static Future<void> deleteIngredient(int id) async {
     final response = await http.delete(
       Uri.parse('$baseUrl/$id'),
+      headers: headers,
     );
 
     if (response.statusCode != 200) {
@@ -57,7 +72,8 @@ class ApiService {
   // RECOMMEND - Get recommended recipes
   static Future<List<dynamic>> getRecommendations() async {
     final response = await http.get(
-      Uri.parse('http://10.0.2.2:3001/api/recommendations'),
+      Uri.parse('$serverUrl/api/recommendations'),
+      headers: headers,
     );
 
     if (response.statusCode == 200) {
