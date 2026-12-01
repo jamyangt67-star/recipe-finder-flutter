@@ -6,12 +6,10 @@ import 'package:http/http.dart' as http;
 import '../models/models.dart';
 import 'recipe_api.dart';
 
-/// Talks to the Express backend at `$baseUrl/api`, authenticated with the
-/// `x-api-key` header.
+/// Talks to the Express backend at `$baseUrl/api`.
 class HttpRecipeApi implements RecipeApi {
   HttpRecipeApi({
     required String baseUrl,
-    required this.apiKey,
     http.Client? client,
     this.timeout = const Duration(seconds: 15),
   }) : _base = Uri.parse(
@@ -20,14 +18,12 @@ class HttpRecipeApi implements RecipeApi {
        _client = client ?? http.Client();
 
   final Uri _base;
-  final String apiKey;
   final http.Client _client;
   final Duration timeout;
 
   Map<String, String> get _headers => {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
-    'x-api-key': apiKey,
   };
 
   Uri _uri(String path, [Map<String, String>? query]) => _base.replace(
@@ -80,7 +76,7 @@ class HttpRecipeApi implements RecipeApi {
   }
 
   static String _fallbackMessage(int status) => switch (status) {
-    401 || 403 => 'Not authorised. Check the API key.',
+    401 || 403 => 'Not authorised.',
     404 => 'Not found.',
     409 => 'Already exists.',
     >= 500 => 'The server had a problem. Please try again.',

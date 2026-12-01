@@ -7,13 +7,10 @@ Express backend (recipes imported from TheMealDB).
 
 ```sh
 # Against the hosted backend (https://recipe-finder-backend-seven.vercel.app)
-flutter run --dart-define=API_KEY=your-key
-
-# Or keep the key in dart_defines.json (gitignored; see dart_defines.example.json)
-flutter run --dart-define-from-file=dart_defines.json
+flutter run
 
 # Against a backend running on this machine (Android emulator: use 10.0.2.2)
-flutter run --dart-define=API_KEY=your-key --dart-define=API_URL=http://localhost:3001
+flutter run --dart-define=API_URL=http://localhost:3001
 
 # Without a backend: in-memory fake with sample TheMealDB recipes
 flutter run -d chrome --dart-define=USE_FAKE_API=true

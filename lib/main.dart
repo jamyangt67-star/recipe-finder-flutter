@@ -11,13 +11,12 @@ const _apiUrl = String.fromEnvironment(
   'API_URL',
   defaultValue: 'https://recipe-finder-backend-seven.vercel.app',
 );
-const _apiKey = String.fromEnvironment('API_KEY');
 const _useFakeApi = bool.fromEnvironment('USE_FAKE_API');
 
 void main() {
   final RecipeApi api = _useFakeApi
       ? FakeRecipeApi(latency: const Duration(milliseconds: 400))
-      : HttpRecipeApi(baseUrl: _apiUrl, apiKey: _apiKey);
+      : HttpRecipeApi(baseUrl: _apiUrl);
   runApp(RecipeFinderApp(api: api));
 }
 

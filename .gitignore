@@ -47,5 +47,3 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Local secrets passed with --dart-define-from-file
-dart_defines.json

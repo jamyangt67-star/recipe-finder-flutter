@@ -7,11 +7,10 @@ import 'package:project/data/http_recipe_api.dart';
 import 'package:project/data/recipe_api.dart';
 
 void main() {
-  test('sends the API key and parses recipe pages', () async {
+  test('builds recipe queries and parses recipe pages', () async {
     late http.Request seen;
     final api = HttpRecipeApi(
       baseUrl: 'https://example.test',
-      apiKey: 'secret',
       client: MockClient((request) async {
         seen = request;
         return http.Response(
@@ -35,7 +34,7 @@ void main() {
 
     final page = await api.getRecipes(search: ' egg ', category: 'Vegetarian');
 
-    expect(seen.headers['x-api-key'], 'secret');
+    expect(seen.headers.containsKey('x-api-key'), isFalse);
     expect(seen.url.path, '/api/recipes');
     expect(seen.url.queryParameters, {
       'search': 'egg',
@@ -55,16 +54,21 @@ void main() {
   test('surfaces the server error message', () async {
     final api = HttpRecipeApi(
       baseUrl: 'https://example.test/',
-      apiKey: 'k',
-      client: MockClient((_) async =>
-          http.Response(jsonEncode({'error': 'Ingredient already exists'}), 409)),
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({'error': 'Ingredient already exists'}),
+          409,
+        ),
+      ),
     );
 
     await expectLater(
       api.addIngredient('Eggs'),
-      throwsA(isA<ApiException>()
-          .having((e) => e.message, 'message', 'Ingredient already exists')
-          .having((e) => e.isConflict, 'isConflict', true)),
+      throwsA(
+        isA<ApiException>()
+            .having((e) => e.message, 'message', 'Ingredient already exists')
+            .having((e) => e.isConflict, 'isConflict', true),
+      ),
     );
   });
 
@@ -72,7 +76,6 @@ void main() {
     final calls = <String>[];
     final api = HttpRecipeApi(
       baseUrl: 'https://example.test',
-      apiKey: 'k',
       client: MockClient((r) async {
         calls.add('${r.method} ${r.url.path}');
         return http.Response(jsonEncode({'saved': r.method == 'PUT'}), 200);
@@ -87,22 +90,28 @@ void main() {
   test('parses recipe detail with nulls', () async {
     final api = HttpRecipeApi(
       baseUrl: 'https://example.test',
-      apiKey: 'k',
-      client: MockClient((_) async => http.Response(
-            jsonEncode({
-              'id': '7',
-              'name': 'Corba',
-              'tags': null,
-              'youtube_url': null,
-              'source_url': '',
-              'steps': ['Fry onion', '', 'Add lentils'],
-              'ingredients': [
-                {'name': 'Salt', 'measure': null, 'in_pantry': false, 'staple': true},
-                {'name': 'Lentils', 'measure': '1 cup', 'in_pantry': true},
-              ],
-            }),
-            200,
-          )),
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'id': '7',
+            'name': 'Corba',
+            'tags': null,
+            'youtube_url': null,
+            'source_url': '',
+            'steps': ['Fry onion', '', 'Add lentils'],
+            'ingredients': [
+              {
+                'name': 'Salt',
+                'measure': null,
+                'in_pantry': false,
+                'staple': true,
+              },
+              {'name': 'Lentils', 'measure': '1 cup', 'in_pantry': true},
+            ],
+          }),
+          200,
+        ),
+      ),
     );
 
     final r = await api.getRecipe(7);

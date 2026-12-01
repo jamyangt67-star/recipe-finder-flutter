@@ -5,18 +5,14 @@
             "name": "Recipe Finder",
             "request": "launch",
             "type": "dart",
-            "program": "lib/main.dart",
-            "toolArgs": ["--dart-define-from-file=dart_defines.json"]
+            "program": "lib/main.dart"
         },
         {
             "name": "Recipe Finder (local backend)",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
-            "toolArgs": [
-                "--dart-define-from-file=dart_defines.json",
-                "--dart-define=API_URL=http://localhost:3001"
-            ]
+            "toolArgs": ["--dart-define=API_URL=http://localhost:3001"]
         }
     ]
 }

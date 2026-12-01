@@ -37,7 +37,11 @@ class CountingApi extends FakeRecipeApi {
   }) {
     offsets.add(offset);
     return super.getRecipes(
-        search: search, category: category, limit: limit, offset: offset);
+      search: search,
+      category: category,
+      limit: limit,
+      offset: offset,
+    );
   }
 }
 
@@ -53,8 +57,9 @@ Future<void> goToTab(WidgetTester tester, String label) async {
 
 /// The recipe featured at the top of Home.
 Future<RecipeSummary> heroRecipe(WidgetTester tester, RecipeApi api) async {
-  final name =
-      tester.widget<Text>(find.byKey(const Key('home-hero-name'))).data!;
+  final name = tester
+      .widget<Text>(find.byKey(const Key('home-hero-name')))
+      .data!;
   return (await api.getRecommendations()).firstWhere((r) => r.name == name);
 }
 
@@ -65,8 +70,9 @@ void useSize(WidgetTester tester, Size size) {
 }
 
 void main() {
-  testWidgets('pantry: adds several comma-separated ingredients',
-      (tester) async {
+  testWidgets('pantry: adds several comma-separated ingredients', (
+    tester,
+  ) async {
     await pumpApp(tester, FakeRecipeApi(pantry: const []));
 
     // Empty pantry: Home points to the pantry.
@@ -104,8 +110,9 @@ void main() {
     expect(find.text('Garlic cloves'), findsOneWidget);
   });
 
-  testWidgets('home: featured pick, sections and pantry summary',
-      (tester) async {
+  testWidgets('home: featured pick, sections and pantry summary', (
+    tester,
+  ) async {
     final api = FakeRecipeApi();
     await pumpApp(tester, api);
 
@@ -115,25 +122,34 @@ void main() {
     expect(find.byKey(const Key('home-hero-name')), findsOneWidget);
     expect(find.text('View recipe'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('EXPLORE'), 300,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('EXPLORE'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Beef'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-        find.text('Suggestions use the 8 ingredients in your pantry'), 300,
-        scrollable: find.byType(Scrollable).first);
+      find.text('Suggestions use the 8 ingredients in your pantry'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
   });
 
   testWidgets('home: category tile opens Browse filtered', (tester) async {
     await pumpApp(tester, FakeRecipeApi());
-    await tester.scrollUntilVisible(find.text('Beef'), 300,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('Beef'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Beef'));
     await tester.pumpAndSettle();
 
     expect(find.text('Search recipes or ingredients'), findsOneWidget);
     final chip = tester.widget<ChoiceChip>(
-        find.widgetWithText(ChoiceChip, 'Beef'));
+      find.widgetWithText(ChoiceChip, 'Beef'),
+    );
     expect(chip.selected, isTrue);
   });
 
@@ -149,8 +165,9 @@ void main() {
     expect(find.text("TONIGHT'S PICK"), findsOneWidget);
   });
 
-  testWidgets('detail: ingredients, steps, add missing to pantry',
-      (tester) async {
+  testWidgets('detail: ingredients, steps, add missing to pantry', (
+    tester,
+  ) async {
     final api = FakeRecipeApi();
     await pumpApp(tester, api);
     final first = await heroRecipe(tester, api);
@@ -162,8 +179,10 @@ void main() {
     expect(find.text(detail.name), findsOneWidget);
     expect(find.text('INGREDIENTS'), findsOneWidget);
     expect(
-      find.text('You have ${detail.availableCount} of '
-          '${detail.totalIngredients} ingredients'),
+      find.text(
+        'You have ${detail.availableCount} of '
+        '${detail.totalIngredients} ingredients',
+      ),
       findsOneWidget,
     );
 
@@ -191,8 +210,9 @@ void main() {
     expect(find.textContaining('Ready to cook'), findsWidgets);
   });
 
-  testWidgets('save: toggled on detail shows in Saved, unsave updates',
-      (tester) async {
+  testWidgets('save: toggled on detail shows in Saved, unsave updates', (
+    tester,
+  ) async {
     final api = FakeRecipeApi();
     await pumpApp(tester, api);
     final first = await heroRecipe(tester, api);
@@ -205,9 +225,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('detail-save')));
     await tester.pumpAndSettle();
-    expect(find.descendant(
+    expect(
+      find.descendant(
         of: find.byKey(const Key('detail-save')),
-        matching: find.text('Saved')), findsOneWidget);
+        matching: find.text('Saved'),
+      ),
+      findsOneWidget,
+    );
     expect(await api.getSaved(), hasLength(1));
 
     await tester.pageBack();
@@ -224,13 +248,15 @@ void main() {
 
   testWidgets('browse: search and load more', (tester) async {
     final api = CountingApi();
-    await tester.pumpWidget(AppScope(
-      state: AppState(api),
-      child: MaterialApp(
-        theme: buildAppTheme(),
-        home: const AppPage(body: BrowseScreen(pageSize: 4)),
+    await tester.pumpWidget(
+      AppScope(
+        state: AppState(api),
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: const AppPage(body: BrowseScreen(pageSize: 4)),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('10 recipes'), findsOneWidget);
@@ -278,8 +304,9 @@ void main() {
     expect(find.byType(NavigationRail), findsNothing);
   });
 
-  testWidgets('pantry: quick-add chip adds a common ingredient',
-      (tester) async {
+  testWidgets('pantry: quick-add chip adds a common ingredient', (
+    tester,
+  ) async {
     final api = FakeRecipeApi(pantry: const ['Garlic']);
     await pumpApp(tester, api);
     await goToTab(tester, 'Pantry');
